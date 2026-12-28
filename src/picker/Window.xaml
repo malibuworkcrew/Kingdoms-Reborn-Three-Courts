@@ -1,0 +1,61 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Width="890" Height="715" MinWidth="660" MinHeight="510" WindowStartupLocation="CenterScreen" Title="Three Courts   /   Kingdoms Reborn" FontFamily="Segoe UI" FontSize="15" Foreground="#1A3541" Background="#F4F0E6" UseLayoutRounding="True">
+<Window.Resources>
+ <Style TargetType="Button">
+  <Setter Property="Background" Value="#1A424F"/><Setter Property="Foreground" Value="White"/><Setter Property="Padding" Value="17,10"/><Setter Property="Cursor" Value="Hand"/>
+  <Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+  <Border x:Name="bg" CornerRadius="5" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+  <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bg" Property="Opacity" Value="0.85"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter TargetName="bg" Property="Opacity" Value=".4"/></Trigger></ControlTemplate.Triggers>
+  </ControlTemplate></Setter.Value></Setter>
+ </Style>
+ <Style TargetType="RadioButton">
+  <Setter Property="Cursor" Value="Hand"/><Setter Property="Margin" Value="4"/>
+  <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RadioButton">
+  <Border x:Name="bg" Background="{TemplateBinding Background}" BorderBrush="Transparent" BorderThickness="3" CornerRadius="6" Padding="12,10">
+  <Grid><ContentPresenter/><TextBlock x:Name="mark" Text="&#x2713;" Foreground="#FFE19B" HorizontalAlignment="Right" VerticalAlignment="Top" FontSize="16" Visibility="Hidden"/></Grid></Border>
+  <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bg" Property="Opacity" Value="0.87"/></Trigger>
+  <Trigger Property="IsChecked" Value="True"><Setter TargetName="bg" Property="BorderBrush" Value="#E5AE4F"/><Setter TargetName="mark" Property="Visibility" Value="Visible"/></Trigger></ControlTemplate.Triggers>
+  </ControlTemplate></Setter.Value></Setter>
+ </Style>
+</Window.Resources>
+<DockPanel Background="#F4F0E6">
+ <Border DockPanel.Dock="Top" Background="#102F3B" BorderBrush="#DBAA57" BorderThickness="0,0,0,3" Padding="26,17">
+  <Grid>
+   <StackPanel><TextBlock Text="K I N G D O M S    R E B O R N      /      2 . 0   B E T A" FontWeight="Bold" FontSize="11" Foreground="#E3B869"/>
+   <TextBlock Text="Three Courts" Foreground="#FFFAEC" FontSize="35" FontFamily="Georgia" Margin="0,3,0,0"/></StackPanel>
+   <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+    <Button Name="TabRoster" Content="Faction picker" Margin="0,0,6,0"/><Button Name="TabHost" Content="Founding bonuses"/>
+   </StackPanel>
+  </Grid>
+ </Border>
+ <Border DockPanel.Dock="Bottom" Background="#E5E0D4" Padding="26,13">
+  <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+   <TextBlock Name="Status" Margin="0,0,15,0" VerticalAlignment="Center" TextWrapping="Wrap" FontSize="14"/>
+   <Button Grid.Column="1" Name="Go" Content="Save choice" Background="#9C4727" VerticalAlignment="Center"/>
+  </Grid>
+ </Border>
+ <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+  <Grid Margin="25,17,25,20">
+   <StackPanel Name="Roster">
+    <TextBlock Text="Choose a faction for your next lobby" FontFamily="Georgia" FontSize="24"/>
+    <TextBlock Text="You can also choose in the game with the lobby extension. Either way, pick your colors first." Margin="0,5,0,11" TextWrapping="Wrap"/>
+    <UniformGrid Name="Cards" Columns="3" Margin="-4,0,-4,10"/>
+    <Border Background="#FFFCF5" CornerRadius="5" Padding="15,12">
+     <StackPanel><TextBlock Name="Choice" FontSize="18" FontWeight="SemiBold"/><TextBlock Name="Details" Margin="0,3,0,0" TextWrapping="Wrap"/></StackPanel>
+    </Border>
+    <TextBlock TextWrapping="Wrap" Margin="0,13,0,0" Text="After founding, leave three empty card slots, save and exit. The host opens Founding bonuses to create a copy with the rewards."/>
+   </StackPanel>
+   <StackPanel Name="Host" Visibility="Collapsed">
+    <TextBlock Text="Award bonuses to the founding towns" FontSize="24" FontFamily="Georgia"/>
+    <TextBlock TextWrapping="Wrap" Margin="0,6,0,14" Text="Choose the first save after settling. Check the players who want a court. Leave original factions unchecked. The host runs this once for the group."/>
+    <DockPanel><Button Name="Refresh" DockPanel.Dock="Right" Margin="10,0,0,0" Content="Refresh"/><ComboBox Name="Saves" FontSize="15" VerticalContentAlignment="Center" Padding="10,8" DisplayMemberPath="Label"/></DockPanel>
+    <StackPanel Name="Players" Margin="0,12,0,10"/>
+    <Border Background="#FFFCF5" CornerRadius="6" Padding="16,13">
+      <StackPanel><CheckBox Name="Wild" FontWeight="Bold" FontSize="17" VerticalContentAlignment="Center" IsChecked="True" Content="Live a Little" Foreground="#994622"/>
+      <TextBlock Name="Payout" TextWrapping="Wrap" Margin="0,8,0,0" LineHeight="23"/></StackPanel>
+    </Border>
+    <TextBlock Margin="0,13,0,0" TextWrapping="Wrap" Text="Only matching town owners appear. A shared settlement receives one bonus. If a badge did not carry over, you can check the owner manually."/>
+   </StackPanel>
+  </Grid>
+ </ScrollViewer>
+</DockPanel>
+</Window>

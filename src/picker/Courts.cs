@@ -1,23 +1,13 @@
-# Kingdoms Reborn 253.260211. Writes a separate save for matching human towns.
-[CmdletBinding()]
-param(
-    [string]$Source,
-    [string]$Destination,
-    [switch]$Inspect
-)
-$ErrorActionPreference = 'Stop'
-if (-not ('Founders253' -as [type])) {
-    Add-Type -TypeDefinition @'
 using System;
 using System.IO;
 using System.IO.Compression;
 using System.Text;
 using System.Collections.Generic;
 
-public static class Founders253
+public static class Courts
 {
     const int Version=253260211, Block=131072, Seats=45;
-    const string Prefix="CivPacks ";
+    const string Prefix="Courts ";
     static int Int(byte[] b, int p) { return BitConverter.ToInt32(b,p); }
     static long Long(byte[] b, int p) { return BitConverter.ToInt64(b,p); }
     static void Put(byte[] b, int p, byte[] value) { Buffer.BlockCopy(value,0,b,p,value.Length); }
@@ -128,12 +118,93 @@ public static class Founders253
         p+=size;
         return text.Substring(0,text.Length-1);
     }
-    class Player
+    public static readonly string[] Names={"Old Duchies","Emirates","Norsemen","Shogunate","Tlatoa","Duchies","Sogdians","Karelians","Nanyue"};
+    public static int BaseId(int slot) { Require(slot>=0 && slot<9,"Unknown choice."); return slot>5 ? slot-5 : slot; }
+    public class Player
     {
-        public int id,faction,coop;
+        public int id,faction,coop,body,selection;
+        public bool used;
         public string name;
-        public string culture { get {return faction==1 ? "Sogdians" : faction==2 ? "Karelians" : faction==3 ? "Nanyue" : ""; } }
-        public bool eligible { get {return name.Length!=0 && coop<0 && culture.Length!=0;} }
+        public bool compatible {get {return name.Length!=0 && coop<0 && faction>=1 && faction<=3;}}
+        public bool eligible {get {return compatible && selection==faction+5 && !used;}}
+        public int badge;
+        public static Player Read(byte[] b,ref int p,int index)
+        {
+            Require((Int(b,p)==2 || Int(b,p)==0 || Int(b,p)==18) && b[p+4]==255 && (Int(b,p+5)==0 || Int(b,p+5)==1),"Unsupported player name format.");
+            bool named=Int(b,p+5)==1;p+=9;
+            string name=named ? FString(b,ref p) : "";
+            int body=p;
+            p+=48;
+            FString(b,ref p);
+            var x=new Player {id=index,body=body,name=name, faction=Int(b,p),coop=Int(b,p+4)};
+            p+=8;
+            float a=BitConverter.ToSingle(b,body+28),c=BitConverter.ToSingle(b,body+44);
+            x.selection=x.faction;
+            for(int i=1;i<=3;i++) {
+                if(a==1f-i/4096f && (c==1f-(8+i)/8192f || c==1f-(16+i)/8192f)) {
+                    x.badge=i;
+                    if(x.faction==i) {
+                        x.used=c==1f-(16+i)/8192f;
+                        x.selection=i+5;
+                    }
+                }
+            }
+            return x;
+        }
+        public void Mark(byte[] b,int slot,bool redeemed)
+        {
+            int f=BaseId(slot);
+            if(slot>=6) {
+                Put(b,body+28,BitConverter.GetBytes(1f-f/4096f));
+                Put(b,body+44,BitConverter.GetBytes(1f-((redeemed ? 16 : 8)+f)/8192f));
+            } else if(badge!=0) {
+                Put(b,body+28,BitConverter.GetBytes(1f));
+                Put(b,body+44,BitConverter.GetBytes(1f));
+            }
+        }
+    }
+    static Player Profile(byte[] bytes)
+    {
+        Require(bytes.Length>=70 && bytes.Length<=16384 && Int(bytes,0)==Version,"Expected a 253.260211 lobby profile. Open a lobby once in this build.");
+        int p=4;
+        var x=Player.Read(bytes,ref p,0);
+        Require(p==bytes.Length && x.name.Length>0 && (x.faction>=0 && x.faction<=5 || x.faction==11),"Unknown lobby profile format.");
+        return x;
+    }
+    public static int Current(string file) { return Profile(File.ReadAllBytes(file)).selection; }
+    public static void CheckClosed() {
+        foreach(string n in new string[]{"PrototypeCity-Win64-Shipping","KingdomsReborn","PunCity"}) {
+            Require(System.Diagnostics.Process.GetProcessesByName(n).Length==0,"Close Kingdoms Reborn before saving changes.");
+        }
+    }
+    public static string SetProfile(string file, int slot)
+    {
+        CheckClosed();
+        string dir=Path.GetDirectoryName(Path.GetFullPath(file));
+        Require(Path.GetFileName(file).Equals("PlayerInfo.dat",StringComparison.OrdinalIgnoreCase) &&
+            (File.GetAttributes(file)&FileAttributes.ReparsePoint)==0,"Expected a regular PlayerInfo.dat file.");
+        var b=File.ReadAllBytes(file);
+        Player x=Profile(b);
+        Require(x.coop<0 && x.faction!=11,"Choose a separate town in the game before switching a shared lobby profile.");
+        byte[] changed=(byte[])b.Clone();
+        x.Mark(changed,slot,false);
+        Put(changed,changed.Length-8,BitConverter.GetBytes(BaseId(slot)));
+        Require(Profile(changed).selection==slot,"Could not verify the new profile.");
+        if(Same(b,changed))return "Already selected.";
+        string unique=Guid.NewGuid().ToString("N");
+        string tmp=Path.Combine(dir,".courts-"+unique);
+        string backup=Path.Combine(dir,"ThreeCourtsBackups");
+        Directory.CreateDirectory(backup);
+        Require((File.GetAttributes(backup)&FileAttributes.ReparsePoint)==0,"Unexpected backup location.");
+        string path=Path.Combine(backup,"PlayerInfo-"+DateTime.UtcNow.ToString("yyyyMMdd-HHmmss")+"-"+unique.Substring(0,6)+".bak");
+        try {
+            File.WriteAllBytes(tmp,changed);
+            Require(Same(b,File.ReadAllBytes(file)) && Same(changed,File.ReadAllBytes(tmp)),"The profile changed during selection. Try again.");
+            CheckClosed();
+            File.Replace(tmp,file,path);
+            Require(Same(b,File.ReadAllBytes(path)) && Same(changed,File.ReadAllBytes(file)),"Check the profile backup in ThreeCourtsBackups.");
+        } finally { if(File.Exists(tmp))File.Delete(tmp); }
+        return "Previous profile saved in ThreeCourtsBackups.";
     }
     class Metadata
     {
@@ -147,15 +218,7 @@ public static class Founders253
             Require(Int(b,0)==Version,"Expected Kingdoms Reborn save version 253.260211.");
             int n=Int(b,4),p=8;
             Require(n>=1 && n<=30,"Unexpected number of player slots.");
-            for(int i=0;i<n;i++) {
-                Require(b[p+4]==255 && (Int(b,p+5)==0 || Int(b,p+5)==1),"Unsupported player name format.");
-                bool named=Int(b,p+5)==1;p+=9;
-                string name=named ? FString(b,ref p) : "";
-                p+=48;
-                FString(b,ref p);
-                players.Add(new Player {id=i,name=name, faction=Int(b,p),coop=Int(b,p+4)});
-                p+=8;
-            }
+            for(int i=0;i<n;i++) players.Add(Player.Read(b,ref p,i));
             titleStart=p;
             title=FString(b,ref p);
             titleEnd=p;
@@ -183,15 +246,16 @@ public static class Founders253
     {
         return new Metadata(File.ReadAllBytes(Path.Combine(dir,"MetaData.dat")));
     }
-    public static string Describe(string dir)
+    public static string Title(string dir) { return ReadMeta(dir).title; }
+    public static Player[] Owners(string dir)
     {
-        Metadata md=ReadMeta(dir);
-        if(md.title.StartsWith(Prefix,StringComparison.OrdinalIgnoreCase))return "";
-        var list=new List<string>();
-        foreach(Player x in md.players)if(x.eligible)list.Add(x.name+" / "+x.culture);
-        return list.Count==0 ? "" : md.title+"  ["+String.Join(", ",list.ToArray())+"]";
+        var md=ReadMeta(dir);
+        if(md.title.StartsWith(Prefix,StringComparison.OrdinalIgnoreCase) ||
+            md.title.StartsWith("CivPacks ",StringComparison.OrdinalIgnoreCase))return new Player[0];
+        var list=new List<Player>();
+        foreach(var x in md.players)if(x.compatible && !x.used)list.Add(x);
+        return list.ToArray();
     }
-
     // A vector of plain values stores the element count and item width as int64s.
     static int Vector(byte[] b,int p,int width,int max)
     {
@@ -229,13 +293,13 @@ public static class Founders253
             }
             Require(Long(raw,p)==3 && Long(raw,p+8)==3,"Unknown card collection layout.");
         }
-        public byte[] Award(byte[] raw,int[] cards)
+        public byte[] Award(byte[] raw,int[] cards,bool live)
         {
             int added=0;
             using(var extra=new MemoryStream())
             using(var w=new BinaryWriter(extra)) {
                 foreach(int id in cards) {
-                    int amount=GrantSize(id);
+                    int amount=GrantSize(id,live);
                     if(offsets.ContainsKey(id)) {
                         int p=offsets[id]+6;
                         Require(Int(raw,p)>0 && Int(raw,p)+amount<=9,"A reward stack is full. Use cards and save again.");
@@ -291,14 +355,14 @@ public static class Founders253
         }
     }
 
-    static int GrantSize(int id) { return id==622 ? 2 : 1; }
+    static int GrantSize(int id,bool live) { return id==622 ? (live ? 3 : 2) : id==640 && live ? 2 : 1; }
     static int[] Grants(int faction)
     {
         if(faction==1)return new int[]{45}; // TradingPost
         if(faction==2)return new int[]{15,640,623}; // Forester, CrateWood, WildCardIndustry
         return new int[]{622,536}; // WildCardFood, SustainabilityBook
     }
-    static byte[] Award(byte[] raw,Metadata md)
+    static byte[] Award(byte[] raw,Metadata md,bool live)
     {
         var before=new Simulation(raw,md);
         byte[] edited=(byte[])raw.Clone();
@@ -308,31 +372,45 @@ public static class Founders253
             Player x=md.players[i];
             if(!x.eligible)continue;
             matches++;
-            if(x.faction==1)Put(edited,before.money[i],BitConverter.GetBytes(Long(raw,before.money[i])+35000L));
-            edited=before.hands[i].Award(edited,Grants(x.faction));
+            if(x.faction==1)Put(edited,before.money[i],BitConverter.GetBytes(Long(raw,before.money[i])+(live ? 45500L : 35000L)));
+            edited=before.hands[i].Award(edited,Grants(x.faction),live);
         }
         Require(matches>0,"This save has no matching human town. Choose Emirates, Norsemen or Shogunate.");
         var after=new Simulation(edited,md);
         for(int i=0;i<Seats;i++) {
             int faction=i<md.players.Count && md.players[i].eligible ? md.players[i].faction : 0;
-            Require(Long(edited,after.money[i])==Long(raw,before.money[i])+(faction==1 ? 35000 : 0),"Balance verification failed.");
+            Require(Long(edited,after.money[i])==Long(raw,before.money[i])+(faction==1 ? (live ? 45500L : 35000L) : 0),"Balance verification failed.");
             if(faction!=0)foreach(int id in Grants(faction)) {
                 int old=before.hands[i].offsets.ContainsKey(id) ? Int(raw,before.hands[i].offsets[id]+6) : 0;
-                Require(Int(edited,after.hands[i].offsets[id]+6)==old+GrantSize(id),"Card verification failed.");
+                Require(Int(edited,after.hands[i].offsets[id]+6)==old+GrantSize(id,live),"Card verification failed.");
             }
         }
         return edited;
     }
     static string FileName(int i) {return "GameData"+i+".dat";}
-    public static string Run(string source,string destination,bool inspect)
+    public static string Run(string source,string destination,bool inspect,bool live,int[] seatIds,byte[] expectedMeta)
     {
         string src=Path.GetFullPath(source).TrimEnd(Path.DirectorySeparatorChar);
         var md=ReadMeta(src);
-        Require(!md.title.StartsWith(Prefix,StringComparison.OrdinalIgnoreCase),"This copy already has founding grants.");
-        string summary=Describe(src);
-        Require(summary.Length>0,"This save has no matching human towns. Choose Emirates, Norsemen or Shogunate.");
+        if(!inspect)CheckClosed();
+        Require(expectedMeta!=null && Same(md.b,expectedMeta),"The selected save has changed. Refresh and check the roster.");
+        Require(!md.title.StartsWith(Prefix,StringComparison.OrdinalIgnoreCase) &&
+            !md.title.StartsWith("CivPacks ",StringComparison.OrdinalIgnoreCase),"This copy already has founding grants.");
+        var selected=new HashSet<int>(seatIds);
+        Require(selected.Count>0 && selected.Count==seatIds.Length,"Select a court for at least one town.");
+        var list=new List<string>();
+        foreach(var x in md.players) {
+            x.selection=x.faction;
+            if(selected.Remove(x.id)) {
+                Require(x.compatible && !x.used,"A selected seat cannot receive a court bonus.");
+                x.selection=x.faction+5;
+                list.Add(x.name+" / "+Names[x.selection]);
+            }
+        }
+        Require(selected.Count==0,"The roster has changed. Refresh and try again.");
+        string summary=String.Join(", ",list.ToArray());
         string stamp=DateTime.Now.ToString("yyyyMMdd HHmmss");
-        string label=Prefix+stamp;
+        string label=Prefix+(live ? "Wild " : "")+stamp;
         string dst=Path.GetFullPath(String.IsNullOrEmpty(destination) ?
             Path.Combine(Path.GetDirectoryName(src),label.Replace(' ','_')+"_253") : destination).TrimEnd(Path.DirectorySeparatorChar);
         Require(!String.Equals(src,dst,StringComparison.OrdinalIgnoreCase) &&
@@ -346,14 +424,19 @@ public static class Founders253
             files[i]=File.ReadAllBytes(Path.Combine(src,FileName(i)));
             raw=ReadChunk(files[i],md.CrcAt(i),md.SizeAt(i));
         }
-        byte[] result=Award(raw,md);
+        byte[] result=Award(raw,md,live);
         files[3]=WriteChunk(result);
         var changed=new Metadata(md.Rename(label,Crc(result),files[3].Length));
+        foreach(var x in md.players)if(x.compatible && !x.used)x.Mark(changed.b,x.selection,x.eligible);
+        var checkedMd=new Metadata(changed.b);
+        foreach(var x in md.players)if(x.compatible && !x.used)
+            Require(checkedMd.players[x.id].used==x.eligible && checkedMd.players[x.id].selection==x.selection,"Court badge verification failed.");
         Require(changed.title==label && Same(result,ReadChunk(files[3],changed.CrcAt(3),changed.SizeAt(3))),
             "Generated save did not pass verification.");
         Require(Same(md.b,ReadMeta(src).b),"The source changed during the operation. Save again and retry.");
         if(inspect)return "Verified in memory. No files created.\n"+summary;
         string temp=Path.Combine(parent,".founding-"+Guid.NewGuid().ToString("N"));
+        CheckClosed();
         Directory.CreateDirectory(temp);
         try {
             for(int i=0;i<4;i++) {
@@ -374,29 +457,3 @@ public static class Founders253
         return "Created and verified "+label+"\n"+summary+"\n"+dst;
     }
 }
-'@
-}
-if (-not $Inspect -and (Get-Process -Name 'PrototypeCity-Win64-Shipping','KingdomsReborn','PunCity' -ErrorAction SilentlyContinue)) {
-    throw 'Close Kingdoms Reborn after making a manual save. Run Founding.cmd again.'
-}
-if (-not $Source) {
-    $saveRoot = Join-Path $env:LOCALAPPDATA 'PunCity\Saved\GameSaves'
-    $choices = @()
-    Write-Host "Choose an original save with a matching human settlement."
-    foreach ($folder in Get-ChildItem -LiteralPath $saveRoot -Directory | Sort-Object LastWriteTime -Descending) {
-        try { $description = [Founders253]::Describe($folder.FullName) } catch { continue }
-        if ($description) {
-            $choices += $folder.FullName
-            Write-Host ("{0}. {1}" -f $choices.Count, $description)
-        }
-    }
-    if (-not $choices.Count) { throw 'No eligible version 253 saves. Found a town as Emirates, Norsemen or Shogunate and make a manual save.' }
-    $pick = Read-Host 'Save number or Enter to cancel'
-    if (-not $pick) { return }
-    if ($pick -notmatch '^\d+$' -or [int]$pick -lt 1 -or [int]$pick -gt $choices.Count) { throw 'Invalid selection.' }
-    $Source = $choices[[int]$pick - 1]
-}
-$Source = (Resolve-Path -LiteralPath $Source).ProviderPath
-if ($Destination) { $Destination = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Destination) }
-[Founders253]::Run($Source,$Destination,[bool]$Inspect)
-

@@ -150,6 +150,104 @@ def select(path):
     print('Selected',target)
     return target
 
+def plain(path):
+    require(not path.is_symlink() and not (path.exists() and getattr(path.stat(),'st_file_attributes',0)&1024),
+            'Refusing a link or junction: '+str(path))
+
+def inventory(folder):
+    files={}
+    for item in folder.rglob('*'):
+        plain(item)
+        if item.is_file() and item!=folder/RECEIPT:
+            files[item.relative_to(folder).as_posix()]=digest(item.read_bytes())
+    return files
+
+def owned(folder):
+    rec=folder/RECEIPT
+    plain(rec)
+    require(rec.is_file(),f'Unmanaged copy found at {folder}. Move it outside the game first. Keep a backup.')
+    info=load(rec)
+    require(info.get('project')==META['repo'] and info.get('files')==inventory(folder),
+            'Files were added or changed. Back up your edits and move this copy outside the game first.')
+    return info
+
+def package_files(folder):
+    """Map readable source files to their exact in-game PAK member names."""
+    for name in sorted(folder.rglob('*.pakdir')):
+        if name.is_dir():
+            with ZipFile(name.with_suffix('.pak'),'x') as pak:
+                for part in sorted(name.rglob('*')):
+                    if part.is_file():
+                        pak.write(part,part.relative_to(name).as_posix())
+            shutil.rmtree(name)
+
+def deploy(base,setting,remove,check=False):
+    mods=base/META['mods']
+    target=mods/META['folder']
+    for p in [target,*target.parents]:
+        if p==base:
+            break
+        plain(p)
+    require(target.resolve().is_relative_to(base) and not ROOT.is_relative_to(target) and not target.is_relative_to(ROOT),'Unsafe destination.')
+    old=owned(target) if target.exists() else None
+    if remove and not old:
+        print('Already absent.')
+        return
+    if not remove and mods.is_dir():
+        for p in mods.iterdir():
+            if p!=target and p.name.casefold() in {META['folder'].casefold(),(META['folder']+'.sdkmod').casefold()}:
+                raise ValueError('Conflicting copy: '+str(p))
+        for rival in mods.glob('*/'+META.get('identity','mod.manifest')):
+            if not rival.is_relative_to(target) and META.get('unique') and META['unique'].lower() in rival.read_text(encoding='utf8',errors='ignore').lower():
+                raise ValueError('Conflicting mod ID: '+str(rival))
+    preflight(base,mods,target,remove)
+    if check:
+        if not remove:
+            with tempfile.TemporaryDirectory() as tmp:
+                prepare(base,Path(tmp),setting)
+        print('Preflight passed.')
+        return
+    backup=base/'.mod-backups'/ID/uuid.uuid4().hex
+    for p in [backup.parent,backup.parent.parent]:
+        plain(p)
+    require(backup.resolve().is_relative_to(base),'Invalid backup location.')
+    with tempfile.TemporaryDirectory(dir=base,prefix='.mod-stage-') as tmp:
+        stage=Path(tmp)/'payload'
+        if not remove:
+            stage.mkdir()
+            prepare(base,stage,setting)
+            contents=inventory(stage)
+            require(contents,'Empty mod.')
+            if old and contents==old['files'] and old['version']==META['version']:
+                print('Already installed and verified.')
+                return
+            write(stage/RECEIPT,json.dumps(dict(project=META['repo'],version=META['version'],files=contents),indent=2))
+            owned(stage)
+            mods.mkdir(parents=True,exist_ok=True)
+        if old:
+            require(owned(target)==old,'Installation changed during setup.')
+            backup.parent.mkdir(parents=True,exist_ok=True)
+            target.rename(backup)
+            print('Saved previous mod at',backup)
+        try:
+            if not remove:
+                require(not target.exists(),'Target changed during installation.')
+                stage.rename(target)
+                owned(target)
+        except Exception:
+            if old and not target.exists():
+                backup.rename(target)
+            raise
+    print('Removed' if remove else 'Installed and verified',target)
+
+def preflight(base,mods,target,remove):
+    pass
+
+def prepare(base,stage,cfg):
+    shutil.copytree(SRC/'mod',stage,dirs_exist_ok=True)
+    customize(base,stage,cfg)
+    package_files(stage)
+
 def run():
     ap=argparse.ArgumentParser(description=META['repo'])
     ap.add_argument('action',choices=['install','uninstall','check'])
@@ -174,15 +272,15 @@ def run():
         save_config(values)
 
 
-def deploy(base,setting,remove,check=False):
-    args=['powershell.exe','-NoProfile','-ExecutionPolicy','Bypass','-File',str(SRC/'Manager.ps1'),'-GameRoot',str(base)]
-    if remove:
-        args.append('-Remove')
-    if check:
-        args.append('-CheckOnly')
-    if setting.get('terrace'):
-        args.append('-Terrace')
-    subprocess.run(args,check=True)
+def preflight(base,mods,target,remove):
+    if not remove:
+        require((mods.parent/'UE4SS.dll').is_file() and mods.is_dir(),'Install UE4SS 4.0.0 first or use the standalone Three-Courts.cmd.')
+        require(not (base/'PunCity/Content/Paks/PunCity-ThreeCourts_P.pak').exists(),'Remove the v1 overlay with the v1 uninstaller first.')
+        require(digest((base/'PunCity/Binaries/Win64/PrototypeCity-Win64-Shipping.exe').read_bytes())=='8f2653ba07d53c3e01eb68a3f0a9a5851ef96e84d42181a5dd7a279740d0033c','Requires Steam build 21894337.')
+def customize(base,stage,cfg):
+    if not cfg['hotkeys']:
+        p=stage/'Scripts/main.lua'
+        write(p,p.read_text(encoding='utf8').replace('{Key.SEVEN,Key.EIGHT,Key.NINE}','{}'))
 
 if __name__=='__main__':
     try:

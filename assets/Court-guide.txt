@@ -1,0 +1,57 @@
+PICK A COURT
+
+In a new single-player game, use the nine-choice list on your portrait.
+You can also use Edit on your portrait in the lobby. Open Faction, scroll
+below the six original tiles, choose a court and click Done. With that
+panel open, the number row keys 7, 8 and 9 also work. If customizing
+your banner, set colors before selecting your court.
+
+Court                 Uses the rules and buildings of
+7    Sogdians          Emirates
+8    Karelians         Norsemen
+9    Nanyue            Shogunate
+
+A tick marks your chosen court. The base flag, native difficulty warning and
+some labels will still refer to its parent. The six standard options remain
+playable. Selecting an original flag in Edit clears the court choice.
+
+3    COMPLETE THE FOUNDING BONUS ONCE
+
+Found your first town and keep three of your five owned card slots empty.
+Before founding another settlement, make a manual save. Everyone exits.
+The host runs Founding.cmd from this folder. Choose the correct save, review
+the checkboxes by player and click Create save copy. The tool displays the
+new save name. Start the game and load that copy. For a co-op campaign,
+load through the multiplayer menu on the host, then have everyone rejoin.
+
+Only check players who want a new court. A vanilla player with the same
+base faction can stay unchecked. A shared settlement gets one award.
+If a banner edit or multiplayer sync lost the selection, check that owner
+manually. A mismatched base faction needs a new game with the correct base.
+
+                         STANDARD                   LIVE A LITTLE
+Sogdians                 Trading Post               Trading Post
+                         350 coins                  455 coins
+
+Karelians                Forester                   Forester
+                         Industry Wild Card         Industry Wild Card
+                         1 Wood Crate               2 Wood Crates
+
+Nanyue                   Sustainability Book        Sustainability Book
+                         2 Food Wild Cards          3 Food Wild Cards
+
+Live a Little is on by default. It boosts coins by 30% or turns a three-card
+pack into four. Switch it off for the original grants. The new save is called
+Courts Wild or Courts followed by a timestamp. Keep your original save.
+Avoid reapplying bonuses to a later save descended from a rewarded game.
+
+4    STANDALONE PICKER
+
+Three-Courts.cmd opens a nine-faction picker outside the game. After creating
+a lobby profile once in the game, close it and use Save choice. Start the game
+from Steam. This also works without UE4SS. If using only the standalone tool,
+use the v1 uninstaller first on an older installation. The host can still choose
+each court in Founding.cmd even if the game shows only the base faction.
+The picker keeps a backup before writing PlayerInfo.dat. Backups are under
+%LOCALAPPDATA%\PunCity\Saved\ThreeCourtsBackups.
+
