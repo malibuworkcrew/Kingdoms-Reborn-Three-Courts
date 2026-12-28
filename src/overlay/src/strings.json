@@ -1,0 +1,416 @@
+{
+  "CardInfo": {
+    "Mead Maker Desc": [
+      3957610356,
+      "Ferment honey into forest mead."
+    ],
+    "Mead Maker (Plural)": [
+      128031988,
+      "Forest Meadery"
+    ],
+    "Mead Maker": [
+      128031988,
+      "Forest Meadery"
+    ],
+    "Sake Brewery Desc": [
+      1095051177,
+      "Brew rice wine from rice."
+    ],
+    "Sake Brewery (Plural)": [
+      2493020784,
+      "Rice Winery"
+    ],
+    "Sake Brewery": [
+      2493020784,
+      "Rice Winery"
+    ],
+    "Sushi Bar Desc": [
+      1651541841,
+      "Simmer rice and fish into bowls of fish congee."
+    ],
+    "Sushi Bar (Plural)": [
+      2277553205,
+      "Congee House"
+    ],
+    "Sushi Bar": [
+      2277553205,
+      "Congee House"
+    ],
+    "Ramen Shop Desc": [
+      3384366374,
+      "Steam rice rolls with rice and pork."
+    ],
+    "Ramen Shop (Plural)": [
+      1059414670,
+      "Rice Roll Kitchen"
+    ],
+    "Ramen Shop": [
+      1059414670,
+      "Rice Roll Kitchen"
+    ],
+    "Bonsai Nursery Desc": [
+      778013258,
+      "Cultivate miniature penjing landscapes for the luxury market."
+    ],
+    "Bonsai Nursery (Plural)": [
+      3449542799,
+      "Penjing Nursery"
+    ],
+    "Bonsai Nursery": [
+      3449542799,
+      "Penjing Nursery"
+    ],
+    "Carpet Weaver Desc": [
+      1885154476,
+      "Weave Samarkand rugs with wool and dye."
+    ],
+    "Carpet Weaver (Plural)": [
+      2315784130,
+      "Samarkand Rug Weavers"
+    ],
+    "Carpet Weaver": [
+      1493488478,
+      "Rug Weaver"
+    ],
+    "Cheese Maker Desc": [
+      2204838761,
+      "Press milk into hearth cheese."
+    ],
+    "Cheese Maker (Plural)": [
+      2145708233,
+      "Lake Dairies"
+    ],
+    "Cheese Maker": [
+      531685254,
+      "Lake Dairy"
+    ],
+    "Pita Bakery Desc": [
+      779229789,
+      "Bake tandoor bread with wheat flour and heat."
+    ],
+    "Pita Bakery (Plural)": [
+      4148609795,
+      "Tandoor Bakeries"
+    ],
+    "Pita Bakery": [
+      2709012490,
+      "Tandoor Bakery"
+    ],
+    "Advanced Carpet Weaver Desc": [
+      1885154476,
+      "Weaves Samarkand Rug from Wool and Dye."
+    ],
+    "Advanced Carpet Weaver (Plural)": [
+      2851976263,
+      "Advanced Samarkand Rug Weavers"
+    ],
+    "Advanced Carpet Weaver": [
+      2741860664,
+      "Advanced Rug Weaver"
+    ],
+    "Advanced Pita Bakery Desc": [
+      779229789,
+      "Bakes Tandoor Bread with Wheat Flour and heat."
+    ],
+    "Advanced Pita Bakery (Plural)": [
+      221210981,
+      "Advanced Tandoor Bakeries"
+    ],
+    "Advanced Pita Bakery": [
+      4001578988,
+      "Advanced Tandoor Bakery"
+    ],
+    "Advanced Mead Maker (Plural)": [
+      3275782119,
+      "Advanced Forest Meaderies"
+    ],
+    "Advanced Mead Maker": [
+      2966171880,
+      "Advanced Forest Meadery"
+    ],
+    "Advanced Bonsai Nursery Desc": [
+      778013258,
+      "Produce exquisite Penjing tree (Luxury)."
+    ],
+    "Advanced Bonsai Nursery (Plural)": [
+      104844828,
+      "Advanced Penjing Nurseries"
+    ],
+    "Advanced Bonsai Nursery": [
+      4000211722,
+      "Advanced Penjing Nursery"
+    ],
+    "Advanced Sake Brewery Desc": [
+      1095051177,
+      "Brew Rice Wine (rice wine) from Rice."
+    ],
+    "Advanced Sake Brewery (Plural)": [
+      2595562422,
+      "Advanced Rice Wineries"
+    ],
+    "Advanced Sake Brewery": [
+      688533390,
+      "Advanced Rice Winery"
+    ],
+    "Advanced Oil Rig Desc": [
+      275508874,
+      "A large oil rig available to the Sogdians."
+    ],
+    "Ramen Stand": [
+      1279623557,
+      "Rice Roll Stall"
+    ],
+    "DecorCategoryEmirates_Desc": [
+      2338108623,
+      "Ornaments for a Sogdian trading city."
+    ],
+    "DecorCategoryEmirates": [
+      1983644329,
+      "Decoration: Sogdians"
+    ],
+    "DecorCategoryShogunate_Desc": [
+      3894825099,
+      "Garden and street ornaments for the Nanyue court."
+    ],
+    "DecorCategoryShogunate": [
+      1536623033,
+      "Decoration: Nanyue"
+    ],
+    "Spices Seeds Desc": [
+      429624561,
+      "Unlock Caravan Spices farming."
+    ],
+    "Spices Seeds": [
+      2927877314,
+      "Caravan Spices Seeds"
+    ],
+    "Improved Brewing Desc": [
+      2222760777,
+      "+30% Productivity for Beer, Vodka, Wine, Tequila, Mead, Rice Wine."
+    ],
+    "Alcohol Appreciation Desc": [
+      3858211596,
+      "+15% Productivity for Beer, Vodka, Wine, Tequila, Mead, Rice Wine."
+    ]
+  },
+  "FactionInfo": {
+    "Arab Ability Description": [
+      741971231,
+      "<bullet>-20% trade fee</><bullet>-70% wood cutting yield</><bullet>Advanced oil rig</><space><Gray>Caravan charter (via Founding)</><bullet>350 coins and a Trading Post card</><space><Gray>Specialties</><bullet>Samarkand rugs, spices and perfume</>"
+    ],
+    "Emirates": [
+      1660453690,
+      "Sogdians"
+    ],
+    "Norsemen Ability Description": [
+      2766679304,
+      "<bullet>+20% cold resistance</><bullet>+30% wood cutting yield</><space><Gray>Lake charter (via Founding)</><bullet>Forester, wood crate and industry wild card</><space><Gray>Specialties</><bullet>Forest mead and hearth cheese</>"
+    ],
+    "Norsemen": [
+      1014268078,
+      "Karelians"
+    ],
+    "Shogunate Ability Description": [
+      2826125990,
+      "<bullet>+10% luxury production</><space><Gray>Delta charter (via Founding)</><bullet>Two food wild cards and a Sustainability Book</><space><Gray>Specialties</><bullet>Fish congee, rice rolls, rice wine, green tea and penjing</>"
+    ],
+    "Shogunate": [
+      2715416691,
+      "Nanyue"
+    ]
+  },
+  "UnlockSys": {
+    "Sake Brewing": [
+      171979577,
+      "Rice Wine Brewing"
+    ],
+    "Bonsai Master": [
+      3186606485,
+      "Penjing Master"
+    ],
+    "Bonsai Master Desc": [
+      2969482093,
+      "+30% Penjing Production."
+    ],
+    "Carpet Trade": [
+      2401837629,
+      "Samarkand Rug Trade"
+    ],
+    "Carpet Desc": [
+      737273583,
+      "Samarkand Rug has 0% Trading Fee."
+    ]
+  },
+  "ResourceInfo": {
+    "Pita Bread Desc": [
+      2308773556,
+      "Round hearth loaves baked with wheat flour. A staple on Sogdian caravan routes."
+    ],
+    "Pita Bread": [
+      2400350526,
+      "Tandoor Bread"
+    ],
+    "Carpet Desc": [
+      3177483910,
+      "Dyed wool rugs for prosperous homes. Tier 2 luxury for house upgrades. (Sogdians)"
+    ],
+    "Carpet": [
+      2545605756,
+      "Samarkand Rug"
+    ],
+    "Date Fruit Desc": [
+      554855669,
+      "Fruit with delicate, mildly-flavored flesh. (Sogdians Faction)"
+    ],
+    "Spices Desc": [
+      832375069,
+      "Aromatic food seasoning. (Luxury tier 2, Sogdians Faction)"
+    ],
+    "Spices": [
+      937238964,
+      "Caravan Spices"
+    ],
+    "Cactus Fruit Desc": [
+      2017222547,
+      "Hydrating edible fruit obtained from Cactus. (Sogdians Faction)"
+    ],
+    "Cheese Desc": [
+      4006690829,
+      "A pressed cheese from the lake villages. Gain +10<img id=\"Coin\"/> when consumed. Made at a Lake Dairy. (Karelians)"
+    ],
+    "Cheese": [
+      2987550169,
+      "Hearth Cheese"
+    ],
+    "Mead Desc": [
+      3718487878,
+      "Wildflower honey fermented into a sweet drink. Tier 2 luxury. (Karelians)"
+    ],
+    "Honey Mead": [
+      2562645830,
+      "Forest Mead"
+    ],
+    "Plum Desc": [
+      2298058803,
+      "Juicy and sweet fruit can be eaten fresh or brewed into Plum Rice Wine. (Food, Nanyue Faction)"
+    ],
+    "Rice Desc": [
+      144219728,
+      "The versatile grain that nourishes your city. (Food, Nanyue Faction)"
+    ],
+    "Sushi Desc": [
+      3103232520,
+      "Rice simmered to a rich porridge with fresh fish. Food. (Nanyue)"
+    ],
+    "Sushi": [
+      3330925560,
+      "Fish Congee"
+    ],
+    "Ramen Desc": [
+      1222332411,
+      "Steamed rice sheets rolled around a savory pork filling. Food. (Nanyue)"
+    ],
+    "Ramen": [
+      1912846637,
+      "Rice Rolls"
+    ],
+    "Sake Desc": [
+      2067707096,
+      "A fragrant drink brewed from rice. Tier 1 luxury. (Nanyue)"
+    ],
+    "Sake": [
+      1067756664,
+      "Rice Wine"
+    ],
+    "Green Tea Desc": [
+      3624425924,
+      "Serene and healthful tea leaves. (Luxury tier 2, Nanyue Faction)"
+    ],
+    "Bonsai Desc": [
+      969941100,
+      "A miniature landscape shaped in a shallow tray. Tier 2 luxury. (Nanyue)"
+    ],
+    "Bonsai": [
+      533023778,
+      "Penjing"
+    ],
+    "Electronic Gadgets Desc": [
+      3015981446,
+      "Cutting-edge devices flexing technological advancements. (Luxury tier 3, Nanyue Faction)"
+    ]
+  },
+  "Building": {
+    "Shogunate Faction Bonus": [
+      4072909648,
+      "Nanyue Faction Bonus"
+    ]
+  },
+  "GathererHut": {
+    "Bonsai Appreciation": [
+      180205312,
+      "Penjing Appreciation"
+    ],
+    "Bonsai Town": [
+      1926702019,
+      "Penjing Town"
+    ],
+    "Carpet Weaver Guild": [
+      2980963931,
+      "Rug Weaver Guild"
+    ],
+    "Cheese Maker Guild": [
+      1202916040,
+      "Lake Dairy Guild"
+    ],
+    "Ramen Town": [
+      2849798470,
+      "Rice Rolls Town"
+    ],
+    "Sake Town": [
+      660309737,
+      "Rice Wine Town"
+    ],
+    "Sushi Town": [
+      1398688446,
+      "Fish Congee Town"
+    ],
+    "Bonsai Master Tech": [
+      2535451195,
+      "Penjing Master Tech"
+    ],
+    "Meat Ramen": [
+      1968561127,
+      "Pork Rice Rolls"
+    ],
+    "Fish Ramen": [
+      1490136473,
+      "Fish Rice Rolls"
+    ],
+    "Tuna Ramen": [
+      4067972997,
+      "Tuna Rice Rolls"
+    ],
+    "Rice Sake": [
+      3024946894,
+      "Plain Rice Wine"
+    ],
+    "Yuzu Sake (Orange)": [
+      3538763684,
+      "Yuzu Rice Wine (Orange)"
+    ]
+  },
+  "LobbyUI": {
+    "Emirates High Difficulty Warning": [
+      2027793282,
+      "* Sogdians has"
+    ],
+    "Norsemen High Difficulty Warning": [
+      1570839320,
+      "* Karelians has"
+    ],
+    "Shogunate High Difficulty Warning": [
+      1367353444,
+      "* Nanyue has"
+    ]
+  }
+}

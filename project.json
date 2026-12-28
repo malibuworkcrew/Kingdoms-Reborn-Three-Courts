@@ -1,0 +1,45 @@
+{
+  "id": "courts",
+  "version": "1.0.0-beta.1",
+  "payloadVersion": "1.0.0",
+  "mods": "PunCity/Binaries/Win64/ue4ss/Mods",
+  "platform": "windows",
+  "settings": {},
+  "identity": "mod.manifest",
+  "game": "Kingdoms Reborn",
+  "title": "Three Courts",
+  "repo": "Kingdoms-Reborn-Three-Courts",
+  "slug": "Three-Courts",
+  "app": "1307890",
+  "folder": "ThreeCourts",
+  "process": [
+    "KingdomsReborn.exe",
+    "PrototypeCity-Win64-Shipping.exe"
+  ],
+  "folders": [
+    "Kingdoms Reborn"
+  ],
+  "markers": [
+    "KingdomsReborn.exe",
+    "PunCity/Binaries/Win64/PrototypeCity-Win64-Shipping.exe"
+  ],
+  "topics": [
+    "kingdoms-reborn",
+    "game-mod",
+    "modding",
+    "city-builder",
+    "strategy",
+    "unreal-engine"
+  ],
+  "build": "Steam 21894337 • save format 253.260211",
+  "description": "Kingdoms Reborn | Three Courts | Play Sogdians, Karelians and Nanyue using an English overlay and a host-run founding bonus tool.",
+  "features": "Play Sogdians, Karelians and Nanyue using an English overlay and a host-run founding bonus tool.",
+  "dependency": "Windows PowerShell 5.1 and the English localization.",
+  "first": "Sogdians use Emirates rules and get 350 coins plus a Trading Post. Karelians use Norsemen rules with a Forester, Wood Crate and Industry Wild Card. Nanyue use Shogunate rules with two Food Wild Cards and a Sustainability Book. Found one town, leave three card slots free and make a manual save. Exit and run Founding.cmd once on the host. Load the new copy.",
+  "conflict": "Use only one edition. Remove the v1 overlay before v2. Avoid competing localization or faction picker mods.",
+  "coop": "Match both PCs. Only the host creates the bonus save. Rejoin the new copy.",
+  "saves": "Use a fresh campaign. Keep the original save. Reapplying bonuses to a later descendant can duplicate rewards.",
+  "limits": "The courts inherit parent buildings, models and rules. Six faction slots remain. Three English faction names are replaced.",
+  "plan": "Verify lobby selection, save loading and multiplayer rejoin.",
+  "change": "Play Sogdians, Karelians and Nanyue using an English overlay and a host-run founding bonus tool."
+}
